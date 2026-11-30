@@ -1,7 +1,8 @@
 #!/usr/bin/env -S dotnet fsi
-#r "nuget: UnMango.CliWrap.FSharp"
+#nowarn 25
+#r "nuget: Fake.Core.Process"
 
-open UnMango.CliWrap.FSharp
+open Fake.Core
 
 let homeDir = System.Environment.GetEnvironmentVariable("HOME")
 
@@ -14,28 +15,19 @@ let nextDay =
     |> (+) 1
     |> sprintf "Day%02d"
 
-let createFolder () =
-    task {
-        let! _ =
-            command "dotnet" {
-                args [ "new"; "console"; "-lang"; "F#"; "-o"; nextDay ]
-                exec
-            }
+let run (cmd :: args) =
+    CreateProcess.fromRawCommand cmd args |> Proc.run |> ignore
 
-        let! _ =
-            command "cp" {
-                args [ "-f"; "Program.fs"; $"{nextDay}/Program.fs" ]
-                exec
-            }
+do run [ "dotnet"; "new"; "console"; "-lang"; "F#"; "-o"; nextDay ]
 
-        let! res =
-            command "dotnet" {
-                args [ "add"; nextDay; "reference"; $"{homeDir}/cpro/snippets/GLib/GLib.fsproj" ]
-                exec
-            }
+do run [ "cp"; "-f"; "Program.fs"; $"{nextDay}/Program.fs" ]
 
-        return res.ExitCode
-    }
-
-let res = createFolder ()
-exit res.Result
+do
+    run
+        [
+            "dotnet"
+            "add"
+            nextDay
+            "reference"
+            $"{homeDir}/cpro/snippets/GLib/GLib.fsproj"
+        ]
