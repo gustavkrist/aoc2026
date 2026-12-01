@@ -18,16 +18,15 @@ let nextDay =
 let run (cmd :: args) =
     CreateProcess.fromRawCommand cmd args |> Proc.run |> ignore
 
-do run [ "dotnet"; "new"; "console"; "-lang"; "F#"; "-o"; nextDay ]
+run [ "dotnet"; "new"; "console"; "-lang"; "F#"; "-o"; nextDay ]
 
-do run [ "cp"; "-f"; "Program.fs"; $"{nextDay}/Program.fs" ]
+run [ "cp"; "-f"; "Program.fs"; $"{nextDay}/Program.fs" ]
 
-do
-    run
-        [
-            "dotnet"
-            "add"
-            nextDay
-            "reference"
-            $"{homeDir}/cpro/snippets/GLib/GLib.fsproj"
-        ]
+run
+    [
+        "dotnet"
+        "add"
+        nextDay
+        "reference"
+        $"{homeDir}/cpro/snippets/GLib/GLib.fsproj"
+    ]
