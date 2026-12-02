@@ -1,0 +1,4 @@
+root = true
+
+[*.{fs,fsx,fsi}]
+max_line_length = 80
